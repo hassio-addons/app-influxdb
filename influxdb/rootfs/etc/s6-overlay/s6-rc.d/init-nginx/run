@@ -4,7 +4,6 @@
 # Home Assistant Community App: InfluxDB
 # Configures NGINX for use with Chronograf
 # ==============================================================================
-declare admin_port
 declare ingress_entry
 
 ingress_entry=$(bashio::app.ingress_entry)
@@ -19,15 +18,14 @@ bashio::var.json \
         -out /etc/nginx/servers/ingress.conf
 
 # Generate direct access configuration, if enabled.
-admin_port=$(bashio::app.port 80)
-if bashio::var.has_value "${admin_port}"; then
+if bashio::var.has_value "$(bashio::app.port 80)"; then
     bashio::config.require.ssl
     bashio::var.json \
         certfile "$(bashio::config 'certfile')" \
         ingress_entry "${ingress_entry}" \
         keyfile "$(bashio::config 'keyfile')" \
         leave_front_door_open "^$(bashio::config 'leave_front_door_open')" \
-        port "^${admin_port}" \
+        port "^80" \
         ssl "^$(bashio::config 'ssl')" \
         | tempio \
             -template /etc/nginx/templates/direct.gtpl \

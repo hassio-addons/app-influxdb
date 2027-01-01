@@ -1,4 +1,5 @@
 reporting-disabled = {{ not .reporting }}
+bind-address = "{{ .rpc_address }}"
 
 [meta]
   dir = "/data/influxdb/meta"

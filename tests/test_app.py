@@ -1,3 +1,3 @@
 """Tests for InfluxDB."""
 
-from pytest_homeassistant_app.basics import *  # noqa: F403
+from pytest_homeassistant_app.basics import *

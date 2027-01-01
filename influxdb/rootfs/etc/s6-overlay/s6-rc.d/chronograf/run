@@ -8,7 +8,7 @@ declare -a options
 declare ingress_entry
 declare secret
 
-secret=$(</data/secret)
+secret=$(< /data/secret)
 
 # Wait for InfluxDB to accept our credentials
 bashio::net.wait_for 8086 localhost 900
@@ -38,13 +38,13 @@ options+=(--kapacitor-url="http://localhost:9092")
 # Find the matching Chronograph log level
 if bashio::config.has_value 'log_level'; then
     case "$(bashio::string.lower "$(bashio::config 'log_level')")" in
-        all|trace|debug)
+        all | trace | debug)
             options+=(--log-level=debug)
             ;;
-        info|notice)
+        info | notice)
             options+=(--log-level=info)
             ;;
-        warning|error|fatal|off)
+        warning | error | fatal | off)
             options+=(--log-level=error)
             ;;
     esac

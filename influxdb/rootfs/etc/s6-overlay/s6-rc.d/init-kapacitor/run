@@ -18,16 +18,16 @@ fi
 log_level="ERROR"
 if bashio::config.has_value 'log_level'; then
     case "$(bashio::string.lower "$(bashio::config 'log_level')")" in
-        all|trace|debug)
+        all | trace | debug)
             log_level="DEBUG"
             ;;
-        info|notice)
+        info | notice)
             log_level="INFO"
             ;;
         warning)
             log_level="WARN"
             ;;
-        error|fatal)
+        error | fatal)
             log_level="ERROR"
             ;;
         off)
@@ -40,7 +40,7 @@ bashio::var.json \
     bind_address "${bind_address}" \
     log_level "${log_level}" \
     reporting "^$(bashio::config 'reporting')" \
-    secret "$(</data/secret)" \
+    secret "$(< /data/secret)" \
     | tempio \
         -template /etc/kapacitor/templates/kapacitor.gtpl \
         -out /etc/kapacitor/kapacitor.conf

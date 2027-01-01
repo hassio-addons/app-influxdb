@@ -34,16 +34,16 @@ fi
 log_level="warn"
 if bashio::config.has_value 'log_level'; then
     case "$(bashio::string.lower "$(bashio::config 'log_level')")" in
-        all|trace|debug)
+        all | trace | debug)
             log_level="debug"
             ;;
-        info|notice)
+        info | notice)
             log_level="info"
             ;;
         warning)
             log_level="warn"
             ;;
-        error|fatal|off)
+        error | fatal | off)
             log_level="error"
             ;;
     esac

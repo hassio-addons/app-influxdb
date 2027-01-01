@@ -5,6 +5,7 @@
 # Configures InfluxDB
 # ==============================================================================
 declare log_level
+declare rpc_address
 
 if bashio::config.false 'auth'; then
     bashio::log.warning "InfluxDB authentication protection is disabled!"
@@ -13,6 +14,20 @@ fi
 
 if bashio::config.false 'reporting'; then
     bashio::log.info "Reporting of usage stats to InfluxData is disabled."
+fi
+
+# The RPC service has no login, and its port is published by default. So a
+# published port is not enough to know that the user wants to expose it.
+rpc_address="127.0.0.1:8088"
+if bashio::config.true 'remote_backup'; then
+    if bashio::var.has_value "$(bashio::app.port 8088)"; then
+        bashio::log.warning "Remote backup and restore is enabled on port 8088."
+        bashio::log.warning "It has no login, only use it on a trusted network!"
+        rpc_address=":8088"
+    else
+        bashio::log.warning "Remote backup and restore is enabled, but port 8088"
+        bashio::log.warning "is not set in the network settings of this app."
+    fi
 fi
 
 # Find the matching InfluxDB log level
@@ -38,6 +53,7 @@ bashio::var.json \
     auth "^$(bashio::config 'auth')" \
     log_level "${log_level}" \
     reporting "^$(bashio::config 'reporting')" \
+    rpc_address "${rpc_address}" \
     | tempio \
         -template /etc/influxdb/templates/influxdb.gtpl \
         -out /etc/influxdb/influxdb.conf

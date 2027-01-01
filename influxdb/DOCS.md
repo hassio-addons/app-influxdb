@@ -149,6 +149,18 @@ directly on port 80, by setting it to `true`.
 **Note**: _We STRONGLY suggest, not to use this, even if this app is
 only exposed to your internal network. USE AT YOUR OWN RISK!_
 
+### Option: `remote_backup`
+
+Adding this option to the app configuration and setting it to `true` allows
+other machines to use the backup and restore service of InfluxDB on port 8088.
+It is disabled by default. The port also needs to be set in the network settings
+of the app.
+
+**Note**: _This service has no login, not even when `auth` is enabled. Everyone
+who can reach it, including other apps, can read all your databases and restore
+data into them. Only use it on a trusted network, and turn it off when you do
+not need it!_
+
 ## Integrating into Home Assistant
 
 The `influxdb` integration of Home Assistant makes it possible to transfer all
@@ -196,7 +208,8 @@ Ingress), the app can expose the following ports in its network settings:
 - `8086/tcp`: The InfluxDB HTTP API. Used by the Home Assistant `influxdb`
   integration, Grafana and other clients.
 - `8088/tcp`: The InfluxDB RPC service, used by the `influxd backup` and
-  `influxd restore` tools.
+  `influxd restore` tools. InfluxDB only listens on this port for external
+  connections when the `remote_backup` option is enabled.
 - `8089/udp`: The InfluxDB UDP listener, disabled by default. See the
   `envvars` option above on how to enable it.
 - `9092/tcp`: The Kapacitor HTTP API, for managing Kapacitor tasks from
@@ -212,11 +225,18 @@ The InfluxDB databases, the Chronograf settings and the Kapacitor data are
 all stored in the data directory of the app, so a regular Home Assistant
 backup of this app contains everything.
 
-For a database level backup, the app exposes the InfluxDB backup and restore
-RPC service on port 8088 (disable the port if you do not need it), which can
-be used with the `influxd backup` and `influxd restore` tools from another
-machine. The `/share` folder of Home Assistant is available inside the app as
-well, for example to import or export data using the `influx` CLI.
+For a database level backup, the app can expose the InfluxDB backup and restore
+RPC service on port 8088, which can be used with the `influxd backup` and
+`influxd restore` tools from another machine. This is disabled by default, as
+the service has no login. See the `remote_backup` option above on how to enable
+it. After that, this creates a backup from another machine:
+
+```shell
+influxd backup -portable -host homeassistant.local:8088 ./backup
+```
+
+The `/share` folder of Home Assistant is available inside the app as well, for
+example to import or export data using the `influx` CLI.
 
 Full details on backing up and restoring InfluxDB 1.x can be found here:
 

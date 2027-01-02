@@ -6,7 +6,7 @@
 # ==============================================================================
 declare secret
 
-secret=$(</data/secret)
+secret=$(< /data/secret)
 
 # Wait for InfluxDB to accept our credentials
 bashio::net.wait_for 8086 localhost 900
